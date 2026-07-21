@@ -115,6 +115,12 @@ If you change anything upstream (re-clean data, retrain the model, etc.),
 re-run `load_analytics_to_mysql.ipynb` to refresh `powerbi_dashboard_data.csv`,
 then hit **Refresh** in Power BI.
 
+<img width="1272" height="715" alt="image" src="https://github.com/user-attachments/assets/40b6db10-325c-42d5-973c-c6e88a01490c" />
+<img width="1277" height="712" alt="image" src="https://github.com/user-attachments/assets/91b8a646-fd3e-4d9b-aab2-18c025e5a477" />
+<img width="1280" height="712" alt="image" src="https://github.com/user-attachments/assets/a33e9374-a870-449a-9a67-ea8e89e35ae1" />
+<img width="1281" height="720" alt="image" src="https://github.com/user-attachments/assets/6956432c-ed62-4b1f-8a70-b534090127bd" />
+
+
 ## Project structure
 
 ```
