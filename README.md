@@ -141,6 +141,7 @@ re-run `load_analytics_to_mysql.ipynb` to refresh `powerbi_dashboard_data.csv`,
 then hit **Refresh** in Power BI.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 **Heads up:** the dashboard was originally built against Random Forest's risk
 scores. Now that Logistic Regression won the model comparison (see above),
 the risk/value quadrant counts have shifted slightly (e.g. the priority
@@ -155,6 +156,8 @@ itself needs rebuilding, the columns are unchanged, just the values.
 
 >>>>>>> 12e8fa4c6e6ad3f5aebb29809cfa7b82f04d6dea
 
+=======
+>>>>>>> origin/main
 ## Project structure
 
 ```
