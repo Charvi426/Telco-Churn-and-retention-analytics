@@ -149,10 +149,11 @@ High Value/High Risk quadrant moved from 1,077 → 1,095 customers) — refreshi
 in Power BI will pull these updated numbers in. Nothing in the dashboard
 itself needs rebuilding, the columns are unchanged, just the values.
 =======
-<img width="1272" height="715" alt="image" src="https://github.com/user-attachments/assets/40b6db10-325c-42d5-973c-c6e88a01490c" />
-<img width="1277" height="712" alt="image" src="https://github.com/user-attachments/assets/91b8a646-fd3e-4d9b-aab2-18c025e5a477" />
-<img width="1280" height="712" alt="image" src="https://github.com/user-attachments/assets/a33e9374-a870-449a-9a67-ea8e89e35ae1" />
-<img width="1281" height="720" alt="image" src="https://github.com/user-attachments/assets/6956432c-ed62-4b1f-8a70-b534090127bd" />
+<img width="1320" height="737" alt="image" src="https://github.com/user-attachments/assets/9791373c-604a-4a9f-92f2-2dea81ad2b0f" />
+<img width="1322" height="742" alt="image" src="https://github.com/user-attachments/assets/dbf36427-2ac3-46fc-9fef-e8b4c11c1889" />
+<img width="1317" height="737" alt="image" src="https://github.com/user-attachments/assets/f83e6a78-d181-493c-b65a-608f11531c0f" />
+<img width="1331" height="740" alt="image" src="https://github.com/user-attachments/assets/4e7979ec-eba6-4eb7-8464-1a80baa4a5d7" />
+
 
 >>>>>>> 12e8fa4c6e6ad3f5aebb29809cfa7b82f04d6dea
 
