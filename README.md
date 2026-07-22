@@ -52,8 +52,9 @@ alphabetically but must run after it):
 | 2 | `load_to_mysql.ipynb` | `Loaded 7043 rows into customers table` | MySQL service not running, or bad `.env` credentials — see below |
 | 3 | `eda_plots.ipynb` | 13 charts rendered inline, ends with `Top 20% of customers by spend generate 53.7% of total revenue` | MySQL connection error — same checklist as above |
 | 4 | `segmentation.ipynb` | Segment counts summing to 7043, churn rate ranging ~8%–60% across segments | — |
-| 5 | `churn_clv_model.ipynb` | ROC-AUC ~0.84 for both models, quadrant counts summing to 7043 | Takes ~30-60s (cross-validation) — this is normal, not a hang |
-| 6 | `load_analytics_to_mysql.ipynb` | `Exported 7043 rows to ...powerbi_dashboard_data.csv` | Needs steps 4 and 5 already run |
+| 5 | `model_comparison.ipynb` | Comparison table of 7 tuned models, ends with `Winner: <model>, Test ROC-AUC = ...`, saves `models/best_churn_model.joblib` | Takes ~5-10 min total (hyperparameter tuning across 7 models) — this is normal, not a hang. SVM is the slowest single model (~30-40s) |
+| 6 | `churn_clv_model.ipynb` | `Loaded winning model: <ModelName>`, quadrant counts summing to 7043 | Needs `models/best_churn_model.joblib` from step 5 |
+| 7 | `load_analytics_to_mysql.ipynb` | `Exported 7043 rows to ...powerbi_dashboard_data.csv` | Needs steps 4-6 already run |
 
 ```powershell
 python -m ipykernel install --user --name python3 --display-name "Python 3 (DA_Project)"  # one-time
@@ -101,7 +102,31 @@ re-run `load_analytics_to_mysql.ipynb`. Power BI Desktop itself can usually
 stay open — it only locks the file transiently during Get Data/Refresh, not
 continuously.
 
-## 3. Power BI dashboard
+## 3. Churn model selection
+
+`model_comparison.ipynb` tunes and compares 7 scikit-learn classifiers
+(Logistic Regression, Decision Tree, Random Forest, Gradient Boosting, SVM,
+k-NN, Naive Bayes) via `RandomizedSearchCV`, on an expanded feature set (see
+`scripts/feature_eng.py` — individual add-on service flags instead of just a
+count, a `Contract x InternetService` interaction feature, a price-sensitivity
+ratio, and a categorical tenure bucket, on top of the original fields).
+**Logistic Regression won** (test ROC-AUC 0.849, narrowly ahead of the tuned
+Random Forest at 0.847) — the winning pipeline is saved to
+`models/best_churn_model.joblib` and loaded (never retrained) by
+`churn_clv_model.ipynb`, so the model actually feeding the risk/value
+quadrant and the Power BI dashboard is whichever one wins, not an assumption.
+
+`scripts/feature_eng.py`'s `engineer_features()` is the single source of
+truth for the feature set — both `model_comparison.ipynb` (trains on it) and
+`churn_clv_model.ipynb` (scores the full population with it) import the same
+function, so they can't silently drift apart.
+
+To find a new winner after changing features or adding a model, just re-run
+`model_comparison.ipynb` then `churn_clv_model.ipynb` — everything downstream
+(CLV, risk/value quadrant, `risk_value_segments.csv` schema, the Power BI
+data source) is written to be model-agnostic and doesn't need any changes.
+
+## 4. Power BI dashboard
 
 Built and complete — 4 pages (Executive Overview, Retention Drivers,
 Segmentation, Churn Risk & CLV) on top of `data/powerbi_dashboard_data.csv`.
@@ -115,6 +140,13 @@ If you change anything upstream (re-clean data, retrain the model, etc.),
 re-run `load_analytics_to_mysql.ipynb` to refresh `powerbi_dashboard_data.csv`,
 then hit **Refresh** in Power BI.
 
+**Heads up:** the dashboard was originally built against Random Forest's risk
+scores. Now that Logistic Regression won the model comparison (see above),
+the risk/value quadrant counts have shifted slightly (e.g. the priority
+High Value/High Risk quadrant moved from 1,077 → 1,095 customers) — refreshing
+in Power BI will pull these updated numbers in. Nothing in the dashboard
+itself needs rebuilding, the columns are unchanged, just the values.
+
 ## Project structure
 
 ```
@@ -123,15 +155,18 @@ DA_Project/
 ├── .env                                    MySQL credentials (gitignored)
 ├── requirements.txt
 ├── data/                                   pipeline outputs (CSV)
+├── models/                                 best_churn_model.joblib -- winning pipeline from model_comparison.ipynb
 ├── sql/                                    schema + documented EDA queries
 ├── notebooks/                              the pipeline -- run in the order listed in "Run the pipeline" above
 │   ├── clean_data.ipynb
 │   ├── load_to_mysql.ipynb
-│   ├── eda_plots.ipynb                     20 charts across these 3 notebooks (13+2+5), all rendered
+│   ├── eda_plots.ipynb                     19 charts across these 4 notebooks (13+2+3+1), all rendered
 │   ├── segmentation.ipynb                  inline -- no separate image files are written to disk
-│   ├── churn_clv_model.ipynb
+│   ├── model_comparison.ipynb              trains/tunes/compares 7 models, saves the winner to models/
+│   ├── churn_clv_model.ipynb               loads the winner, never retrains
 │   └── load_analytics_to_mysql.ipynb
-├── scripts/                                shared helpers the notebooks import: plot_style.py, utils_db.py
+├── scripts/                                shared modules the notebooks import: plot_style.py, utils_db.py,
+│                                            feature_eng.py (single source of truth for the model's feature set)
 └── powerbi/                                empty -- dashboard is built; see "Power BI dashboard" below
 ```
 
@@ -143,6 +178,4 @@ DA_Project/
   for why.
 - Projected CLV uses a transparent tenure-based heuristic, not a survival or
   BG/NBD model — the data doesn't support a rigorous probabilistic estimate.
-- `ncr_ride_bookings.csv` in the project root is a leftover from an earlier,
-  abandoned direction (99% one-time customers, unsuitable for retention
-  analysis) — unused by the current pipeline, safe to ignore or delete.
+
